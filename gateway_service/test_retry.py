@@ -1,4 +1,5 @@
 import asyncio
+
 import httpx
 
 attempts = 0
@@ -12,6 +13,7 @@ async def mock_get(*args, **kwargs):
 
     return httpx.Response(503)
 
+
 async def main():
     async with httpx.AsyncClient() as client:
         client.get = mock_get
@@ -22,7 +24,7 @@ async def main():
             if response.status_code in (500, 502, 503, 504):
                 if attempt < 2:
                     print("Retrying...")
-                    await asyncio.sleep(2 ** attempt)
+                    await asyncio.sleep(2**attempt)
                     continue
 
             print("Final status:", response.status_code)

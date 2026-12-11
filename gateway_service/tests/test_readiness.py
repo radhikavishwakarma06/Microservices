@@ -1,4 +1,3 @@
-
 from unittest.mock import patch
 
 
@@ -7,10 +6,7 @@ def test_readiness_check(client):
 
     assert response.status_code == 200
 
-    assert response.json() == {
-        "status": "ready",
-        "database": "connected"
-    }
+    assert response.json() == {"status": "ready", "database": "connected"}
 
 
 class FailingConnection:
@@ -32,7 +28,4 @@ def test_readiness_fails_when_database_unavailable(client):
 
     assert response.status_code == 503
 
-    assert response.json() == {
-        "status": "not ready",
-        "database": "disconnected"
-    }
+    assert response.json() == {"status": "not ready", "database": "disconnected"}

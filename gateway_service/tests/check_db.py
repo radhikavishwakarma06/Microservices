@@ -1,6 +1,8 @@
 import asyncio
 import os
+
 from sqlalchemy.ext.asyncio import create_async_engine
+
 
 async def main():
     url = os.environ["TEST_DATABASE_URL"]
@@ -14,5 +16,6 @@ async def main():
         print("Database connection failed:", type(exc).__name__, str(exc))
     finally:
         await engine.dispose()
+
 
 asyncio.run(main())

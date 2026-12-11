@@ -1,41 +1,33 @@
-import uuid
 import time
-from app.logger import logger
+import uuid
 
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from opentelemetry import trace
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor, ConsoleSpanExporter
-from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
-
-from fastapi import FastAPI,Request
-from app.routers.job_router import router as job_router
-from app.routers.auth_router import router as auth_router
+from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
 from sqlalchemy import text
+
 from app.database import engine
-from fastapi.responses import JSONResponse
+from app.logger import logger
+from app.routers.auth_router import router as auth_router
+from app.routers.job_router import router as job_router
 
-
-resource = Resource.create({
-    "service.name": "gateway-service"
-})
+resource = Resource.create({"service.name": "gateway-service"})
 
 provider = TracerProvider(resource=resource)
 
-processor = SimpleSpanProcessor(
-    ConsoleSpanExporter()
-)
+processor = SimpleSpanProcessor(ConsoleSpanExporter())
 
 provider.add_span_processor(processor)
 
 trace.set_tracer_provider(provider)
 
 
-app = FastAPI(
-    title = "Gateway Service",
-    description="Public API Gateway"
-)
+app = FastAPI(title="Gateway Service", description="Public API Gateway")
 
 
 app.include_router(job_router)
@@ -65,8 +57,8 @@ async def request_tracking_middleware(request: Request, call_next):
         extra={
             "event": "request_started",
             "request_id": request_id,
-            "correlation_id": correlation_id
-        }
+            "correlation_id": correlation_id,
+        },
     )
 
     try:
@@ -80,8 +72,8 @@ async def request_tracking_middleware(request: Request, call_next):
                 "event": "request_completed",
                 "request_id": request_id,
                 "correlation_id": correlation_id,
-                "duration_ms": duration_ms
-            }
+                "duration_ms": duration_ms,
+            },
         )
 
         response.headers["X-Correlation-ID"] = correlation_id
@@ -98,17 +90,16 @@ async def request_tracking_middleware(request: Request, call_next):
                 "event": "request_failed",
                 "request_id": request_id,
                 "correlation_id": correlation_id,
-                "duration_ms": duration_ms
-            }
+                "duration_ms": duration_ms,
+            },
         )
         raise
 
+
 @app.get("/health")
 async def health_check():
-    return {
-        "service" : "getway",
-        "status" : "healthy"
-    }
+    return {"service": "getway", "status": "healthy"}
+
 
 @app.get("/ready")
 async def readiness_check():
@@ -117,16 +108,9 @@ async def readiness_check():
         async with engine.connect() as connection:
             await connection.execute(text("SELECT 1"))
 
-        return {
-            "status": "ready",
-            "database": "connected"
-        }
+        return {"status": "ready", "database": "connected"}
 
     except Exception:
         return JSONResponse(
-            status_code=503,
-            content={
-                 "status": "not ready",
-                "database": "disconnected"
-            }
+            status_code=503, content={"status": "not ready", "database": "disconnected"}
         )

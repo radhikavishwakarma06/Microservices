@@ -1,18 +1,15 @@
-
 import os
-import pytest
-import pytest_asyncio
 from unittest.mock import AsyncMock
+
+import pytest_asyncio
 
 # Configure test database before importing application.
 test_database_url = os.environ["TEST_DATABASE_URL"]
 os.environ["DATABASE_URL"] = test_database_url
 
+from app.database import Base, SessionLocal, engine, get_db
 from app.main import app
-from app.database import Base, engine, SessionLocal, get_db
-from app import models
-
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
 
 
 @pytest_asyncio.fixture
@@ -20,8 +17,7 @@ async def client():
     app.state.redis_pool = AsyncMock()
 
     async with AsyncClient(
-        transport=ASGITransport(app=app),
-        base_url="http://test"
+        transport=ASGITransport(app=app), base_url="http://test"
     ) as test_client:
         yield test_client
 

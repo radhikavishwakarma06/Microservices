@@ -1,14 +1,15 @@
-
 import os
+
 import pytest
 
-TEST_DATABASE_URL = os.environ[ "TEST_DATABASE_URL"]
+TEST_DATABASE_URL = os.environ["TEST_DATABASE_URL"]
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
 
-from fastapi.testclient import TestClient
-from app.main import app
 from app.dependencies import get_current_user
+from app.main import app
+from fastapi.testclient import TestClient
+
 
 @pytest.fixture
 def client():

@@ -1,5 +1,6 @@
-from pydantic import BaseModel,Field
 from datetime import datetime
+
+from pydantic import BaseModel, Field
 
 
 class JobCreate(BaseModel):
@@ -17,6 +18,4 @@ class JobResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    model_config = {
-        "from_attributes": True
-    }
+    model_config = {"from_attributes": True}
