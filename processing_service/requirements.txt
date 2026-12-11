@@ -47,3 +47,4 @@ typing_extensions==4.16.0
 uvicorn==0.55.0
 wrapt==2.5.2
 arq==0.28.0
+pytest-asyncio==1.5.0
